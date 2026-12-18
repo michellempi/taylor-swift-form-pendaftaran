@@ -20,7 +20,10 @@
             <div class="confirmation-notice">
                 This confirmation is for demonstration only. It is not a booking, payment receipt, or real ticket, and it does not represent an official event.
             </div>
-            <a class="btn btn-rose" href="{{ route('home') }}">Back to the home page <span aria-hidden="true">↗</span></a>
+            <div class="confirmation-actions">
+                <a class="btn btn-rose" href="{{ route('registrations.index') }}">View live registrations <span aria-hidden="true">↗</span></a>
+                <a class="btn-outline-rose" href="{{ route('home') }}">Back to home</a>
+            </div>
         </div>
     </main>
 @endsection

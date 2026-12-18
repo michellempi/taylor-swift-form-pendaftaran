@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'supabase' => [
+        'url' => env('SUPABASE_URL'),
+        'key' => env('SUPABASE_KEY'),
+        'table' => env('SUPABASE_TABLE', 'concert_registrations'),
+    ],
+
 ];

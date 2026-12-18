@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="A fictional fan-made Taylor Swift concert registration demo. No real tickets are offered.">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Concert Night · A fan-made demo')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,10 +25,27 @@
         <nav aria-label="Main navigation">
             <a href="{{ route('home') }}#the-night">The night</a>
             <a href="{{ route('home') }}#tickets">Ticket tiers</a>
+            <a href="{{ route('registrations.index') }}">Live list</a>
+            @if (session()->has('supabase_access_token'))
+                <span class="nav-user-pill" title="{{ session('supabase_user.email') }}">
+                    ✦ {{ session('supabase_user.full_name') ?: session('supabase_user.email') }}
+                </span>
+                <form method="POST" action="{{ route('auth.logout') }}" class="nav-logout-form">
+                    @csrf
+                    <button type="submit" class="nav-link-btn">Logout</button>
+                </form>
+            @else
+                <a href="{{ route('auth.login') }}">Login</a>
+            @endif
             <a class="nav-register" href="{{ route('registrations.create') }}">Register <span aria-hidden="true">↗</span></a>
         </nav>
     </header>
     <div class="page-shell">
+        @if (session('status'))
+            <div class="alert alert-success status-banner" role="status">
+                <span>✦</span> {{ session('status') }}
+            </div>
+        @endif
         @yield('content')
     </div>
     <footer class="site-footer">

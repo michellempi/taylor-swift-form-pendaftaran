@@ -26,7 +26,7 @@
 
             @if ($errors->any())
                 <div class="alert alert-danger form-alert" role="alert">
-                    <strong>Almost there!</strong> Please check the highlighted fields and try again.
+                    <strong>Almost there!</strong> {{ $errors->first('supabase') ?: 'Please check the highlighted fields and try again.' }}
                 </div>
             @endif
 
