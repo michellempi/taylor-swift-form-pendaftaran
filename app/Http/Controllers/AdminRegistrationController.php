@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\RegistrationEmail;
 use App\Models\ConcertRegistration;
 use App\Services\SupabaseService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
@@ -69,14 +71,19 @@ class AdminRegistrationController extends Controller
 
         if ($this->supabase->isConfigured()) {
             try {
-                $this->supabase->createRegistration($payload, $this->resolveAccessToken($request));
+                $created = $this->supabase->createRegistration($payload, $this->resolveAccessToken($request));
             } catch (RuntimeException $exception) {
                 return back()
                     ->withInput()
                     ->withErrors(['supabase' => $exception->getMessage()]);
             }
+
+            $registrationModel = new ConcertRegistration($payload);
+            $registrationModel->id = (int) ($created['id'] ?? 1);
+            Mail::send(new RegistrationEmail($registrationModel));
         } else {
-            ConcertRegistration::create($payload);
+            $registration = ConcertRegistration::create($payload);
+            Mail::send(new RegistrationEmail($registration));
         }
 
         return redirect()
