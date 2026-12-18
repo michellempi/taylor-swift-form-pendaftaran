@@ -161,5 +161,5 @@
             csrfToken: document.querySelector('meta[name="csrf-token"]')?.content || '',
         };
     </script>
-    <script src="{{ asset('js/realtime-registrations.js') }}" defer></script>
+    <script src="{{ asset('js/realtime-registrations.js') }}?v={{ filemtime(public_path('js/realtime-registrations.js')) }}" defer></script>
 @endpush

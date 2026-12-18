@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{{ asset('css/concert.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/concert.css') }}?v={{ filemtime(public_path('css/concert.css')) }}" rel="stylesheet">
     @stack('head')
 </head>
 <body>
@@ -53,7 +53,7 @@
         <p>Made for learning, not for ticketing. No official tickets or artist affiliation.</p>
         <span>© {{ date('Y') }} · A fictional project</span>
     </footer>
-    <script src="{{ asset('js/concert.js') }}" defer></script>
+    <script src="{{ asset('js/concert.js') }}?v={{ filemtime(public_path('js/concert.js')) }}" defer></script>
     @stack('scripts')
 </body>
 </html>
