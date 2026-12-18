@@ -96,5 +96,28 @@
             </div>
             <a class="btn btn-rose" href="{{ route('registrations.create') }}">Start your registration <span aria-hidden="true">↗</span></a>
         </section>
+
+        <section class="admin-showcase-card" id="admin-portal" aria-labelledby="admin-showcase-heading">
+            <div class="admin-showcase-copy">
+                <span class="admin-showcase-kicker">✳ ORGANIZER BACKOFFICE · SUPABASE BaaS DEMO</span>
+                <h2 id="admin-showcase-heading">Admin Portal: <em>Authentication, CRUD &amp; Realtime DB</em></h2>
+                <p>
+                    Area khusus panitia/admin (terpisah dari halaman pengunjung) yang dilindungi <strong>Supabase Authentication</strong> untuk mengelola <strong>CRUD pendaftaran tiket</strong> dan memantau <strong>Supabase Realtime Database</strong> secara langsung tanpa refresh.
+                </p>
+                <div class="admin-feature-chips">
+                    <span>🔒 Supabase Auth (Sign Up / Login)</span>
+                    <span>⚡ Realtime PostgreSQL Channel</span>
+                    <span>🗂️ Full CRUD, Filter &amp; Sort</span>
+                </div>
+            </div>
+            <div class="admin-showcase-actions">
+                <a class="btn-admin-dark" href="{{ session()->has('supabase_access_token') ? route('admin.registrations.index') : route('auth.login') }}">
+                    {{ session()->has('supabase_access_token') ? 'Buka Dashboard Admin' : 'Login Admin Portal' }} <span aria-hidden="true">↗</span>
+                </a>
+                @if (! session()->has('supabase_access_token'))
+                    <a class="admin-signup-link" href="{{ route('auth.register') }}">Belum punya akun? Sign Up Admin →</a>
+                @endif
+            </div>
+        </section>
     </main>
 @endsection

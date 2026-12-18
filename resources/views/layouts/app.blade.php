@@ -26,6 +26,11 @@
             <a href="{{ route('home') }}#the-night">The night</a>
             <a href="{{ route('home') }}#tickets">Ticket tiers</a>
             <a class="nav-register" href="{{ route('registrations.create') }}">Register <span aria-hidden="true">↗</span></a>
+            <span class="nav-separator" aria-hidden="true"></span>
+            <a class="nav-admin-pill" href="{{ session()->has('supabase_access_token') ? route('admin.registrations.index') : route('auth.login') }}">
+                <span aria-hidden="true">🔒</span>
+                {{ session()->has('supabase_access_token') ? 'Admin Dashboard' : 'Admin Login' }}
+            </a>
         </nav>
     </header>
     <div class="page-shell">
