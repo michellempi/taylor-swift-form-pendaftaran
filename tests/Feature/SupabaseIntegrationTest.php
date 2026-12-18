@@ -24,7 +24,7 @@ class SupabaseIntegrationTest extends TestCase
         ]);
     }
 
-    public function test_user_can_sign_up_login_and_logout_via_supabase_auth(): void
+    public function test_admin_can_sign_up_login_and_logout_via_supabase_auth(): void
     {
         Http::preventStrayRequests();
 
@@ -33,8 +33,8 @@ class SupabaseIntegrationTest extends TestCase
                 'access_token' => 'supabase-jwt-signup',
                 'user' => [
                     'id' => 'user-uuid-1',
-                    'email' => 'swiftie@example.com',
-                    'user_metadata' => ['full_name' => 'Alison Swift'],
+                    'email' => 'admin@example.com',
+                    'user_metadata' => ['full_name' => 'Alison Admin'],
                 ],
             ], 200),
             'example-project.supabase.co/auth/v1/logout' => Http::response([], 204),
@@ -43,43 +43,55 @@ class SupabaseIntegrationTest extends TestCase
                 'refresh_token' => 'supabase-refresh-token',
                 'user' => [
                     'id' => 'user-uuid-1',
-                    'email' => 'swiftie@example.com',
-                    'user_metadata' => ['full_name' => 'Alison Swift'],
+                    'email' => 'admin@example.com',
+                    'user_metadata' => ['full_name' => 'Alison Admin'],
                 ],
             ], 200),
         ]);
 
         $this->post(route('auth.register.submit'), [
-            'full_name' => 'Alison Swift',
-            'email' => 'swiftie@example.com',
+            'full_name' => 'Alison Admin',
+            'email' => 'admin@example.com',
             'password' => 'secret123',
             'password_confirmation' => 'secret123',
         ])
-            ->assertRedirect(route('registrations.index'))
+            ->assertRedirect(route('admin.registrations.index'))
             ->assertSessionHas('supabase_access_token', 'supabase-jwt-signup');
 
         $this->post(route('auth.logout'))
-            ->assertRedirect(route('home'))
+            ->assertRedirect(route('auth.login'))
             ->assertSessionMissing('supabase_access_token');
 
         $this->post(route('auth.login.submit'), [
-            'email' => 'swiftie@example.com',
+            'email' => 'admin@example.com',
             'password' => 'secret123',
         ])
-            ->assertRedirect(route('registrations.index'))
+            ->assertRedirect(route('admin.registrations.index'))
             ->assertSessionHas('supabase_access_token', 'supabase-jwt-login');
     }
 
-    public function test_unauthenticated_users_cannot_edit_update_or_delete_registrations(): void
+    public function test_unauthenticated_visitors_cannot_access_admin_pages_or_admin_apis(): void
     {
-        $this->get(route('registrations.edit', 1))
+        $this->get(route('admin.registrations.index'))
             ->assertRedirect(route('auth.login'));
 
-        $this->put(route('registrations.update', 1), [])
+        $this->get(route('admin.registrations.create'))
             ->assertRedirect(route('auth.login'));
 
-        $this->delete(route('registrations.destroy', 1))
+        $this->get(route('admin.registrations.show', 1))
             ->assertRedirect(route('auth.login'));
+
+        $this->get(route('admin.registrations.edit', 1))
+            ->assertRedirect(route('auth.login'));
+
+        $this->put(route('admin.registrations.update', 1), [])
+            ->assertRedirect(route('auth.login'));
+
+        $this->delete(route('admin.registrations.destroy', 1))
+            ->assertRedirect(route('auth.login'));
+
+        $this->getJson(route('api.registrations.index'))
+            ->assertStatus(401);
 
         $this->putJson(route('api.registrations.update', 1), [])
             ->assertStatus(401);
@@ -88,7 +100,7 @@ class SupabaseIntegrationTest extends TestCase
             ->assertStatus(401);
     }
 
-    public function test_web_and_api_crud_operations_interact_with_supabase_rest_api(): void
+    public function test_public_user_flow_and_authenticated_admin_crud_work_separately(): void
     {
         Mail::fake();
         Http::preventStrayRequests();
@@ -135,7 +147,13 @@ class SupabaseIntegrationTest extends TestCase
             },
         ]);
 
-        // CREATE via Web Form
+        // 1. Public User Page is clean (no admin table/menus mixed into main nav)
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('Manajemen Tiket')
+            ->assertDontSee('View Live Registrations');
+
+        // 2. Public User Ticket Registration (Create)
         $this->post(route('registrations.store'), [
             'full_name' => 'Cornelia Guest',
             'email' => 'cornelia@example.com',
@@ -151,32 +169,52 @@ class SupabaseIntegrationTest extends TestCase
             ->assertSee('Cornelia Guest')
             ->assertSee('Rp 8.500.000');
 
-        // READ ALL + Realtime script configuration
-        $this->get(route('registrations.index', ['category' => 'golden-hour', 'sort' => 'newest']))
+        // 3. Authenticated Admin Portal: Dashboard + Stats + Realtime JS
+        $adminSession = [
+            'supabase_access_token' => 'valid-admin-jwt',
+            'supabase_user' => ['email' => 'admin@example.com', 'full_name' => 'Alison Admin'],
+        ];
+
+        $this->withSession($adminSession)
+            ->get(route('admin.registrations.index', ['category' => 'golden-hour', 'sort' => 'newest']))
             ->assertOk()
+            ->assertSee('ADMIN PORTAL')
+            ->assertSee('Manajemen Tiket')
             ->assertSee('Cornelia Guest')
             ->assertSee('realtime-registrations.js', false)
             ->assertSee('example-project.supabase.co', false);
 
-        // READ ONE via JSON API
-        $this->getJson(route('api.registrations.show', 42))
+        // 4. Admin Create
+        $this->withSession($adminSession)
+            ->post(route('admin.registrations.store'), [
+                'full_name' => 'Manual Attendee',
+                'email' => 'manual@example.com',
+                'phone' => '08123456789',
+                'ticket_category' => 'lavender-haze',
+                'ticket_quantity' => 1,
+            ])
+            ->assertRedirect(route('admin.registrations.index'));
+
+        // 5. Admin Read One via JSON API
+        $this->withSession($adminSession)
+            ->getJson(route('api.registrations.show', 42))
             ->assertOk()
             ->assertJsonPath('full_name', 'Cornelia Guest')
             ->assertJsonPath('total_price', 8500000);
 
-        // UPDATE via Web (Authenticated)
-        $this->withSession(['supabase_access_token' => 'valid-jwt'])
-            ->put(route('registrations.update', 42), [
+        // 6. Admin Update
+        $this->withSession($adminSession)
+            ->put(route('admin.registrations.update', 42), [
                 'full_name' => 'Cornelia Updated',
                 'email' => 'cornelia@example.com',
                 'phone' => '+628123456789',
                 'ticket_category' => 'daylight',
                 'ticket_quantity' => 3,
             ])
-            ->assertRedirect(route('registrations.index'));
+            ->assertRedirect(route('admin.registrations.index'));
 
-        // DELETE via JSON API (Authenticated)
-        $this->withSession(['supabase_access_token' => 'valid-jwt'])
+        // 7. Admin Delete via JSON API
+        $this->withSession($adminSession)
             ->deleteJson(route('api.registrations.destroy', 42))
             ->assertNoContent();
     }

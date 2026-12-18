@@ -11,14 +11,9 @@
                 <p class="hero-description">
                     One imaginary night. All your favorite eras. Make a little room in your calendar for the daydream.
                 </p>
-                <div class="hero-cta-group">
-                    <a class="btn btn-rose btn-lg" href="{{ route('registrations.create') }}">
-                        Register Now <span aria-hidden="true">↗</span>
-                    </a>
-                    <a class="btn-outline-rose" href="{{ route('registrations.index') }}">
-                        View Live Registrations
-                    </a>
-                </div>
+                <a class="btn btn-rose btn-lg" href="{{ route('registrations.create') }}">
+                    Register Now <span aria-hidden="true">↗</span>
+                </a>
                 <p class="hero-note">A fan-made registration demo · No real tickets are issued</p>
             </div>
 

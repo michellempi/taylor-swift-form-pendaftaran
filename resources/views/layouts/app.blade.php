@@ -25,33 +25,22 @@
         <nav aria-label="Main navigation">
             <a href="{{ route('home') }}#the-night">The night</a>
             <a href="{{ route('home') }}#tickets">Ticket tiers</a>
-            <a href="{{ route('registrations.index') }}">Live list</a>
-            @if (session()->has('supabase_access_token'))
-                <span class="nav-user-pill" title="{{ session('supabase_user.email') }}">
-                    ✦ {{ session('supabase_user.full_name') ?: session('supabase_user.email') }}
-                </span>
-                <form method="POST" action="{{ route('auth.logout') }}" class="nav-logout-form">
-                    @csrf
-                    <button type="submit" class="nav-link-btn">Logout</button>
-                </form>
-            @else
-                <a href="{{ route('auth.login') }}">Login</a>
-            @endif
             <a class="nav-register" href="{{ route('registrations.create') }}">Register <span aria-hidden="true">↗</span></a>
         </nav>
     </header>
     <div class="page-shell">
-        @if (session('status'))
-            <div class="alert alert-success status-banner" role="status">
-                <span>✦</span> {{ session('status') }}
-            </div>
-        @endif
         @yield('content')
     </div>
     <footer class="site-footer">
         <a class="brand footer-brand" href="{{ route('home') }}"><span class="brand-mark">✳</span><span>CONCERT NIGHT</span></a>
         <p>Made for learning, not for ticketing. No official tickets or artist affiliation.</p>
-        <span>© {{ date('Y') }} · A fictional project</span>
+        <div class="footer-right">
+            <span>© {{ date('Y') }} · A fictional project</span>
+            <span aria-hidden="true">·</span>
+            <a class="footer-admin-link" href="{{ session()->has('supabase_access_token') ? route('admin.registrations.index') : route('auth.login') }}">
+                Admin Portal
+            </a>
+        </div>
     </footer>
     <script src="{{ asset('js/concert.js') }}?v={{ filemtime(public_path('js/concert.js')) }}" defer></script>
     @stack('scripts')

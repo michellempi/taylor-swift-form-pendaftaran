@@ -1,14 +1,14 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('title', 'Login · Supabase Auth · Concert Night')
+@section('title', 'Admin Login · Supabase Auth · Concert Night')
 
 @section('content')
     <main class="auth-page">
         <section class="form-card auth-card" aria-labelledby="login-heading">
             <div class="form-heading text-center">
-                <p class="eyebrow"><span class="eyebrow-star">✳</span> Supabase Authentication</p>
-                <h1 id="login-heading">Welcome <em>back.</em></h1>
-                <p>Sign in with your Supabase email &amp; password to edit or delete concert ticket registrations.</p>
+                <p class="eyebrow"><span class="eyebrow-star">✳</span> Admin Portal · Supabase Auth</p>
+                <h1 id="login-heading">Admin <em>Sign In.</em></h1>
+                <p>Khusus panitia/admin untuk memantau Realtime Database dan mengelola CRUD data tiket konser.</p>
             </div>
 
             @if (! $supabaseConfigured)
@@ -32,9 +32,9 @@
             <form method="POST" action="{{ route('auth.login.submit') }}" novalidate>
                 @csrf
                 <div class="mb-3">
-                    <label class="form-label" for="email">Email address <span class="required-mark">*</span></label>
+                    <label class="form-label" for="email">Admin email <span class="required-mark">*</span></label>
                     <input class="form-control @error('email') is-invalid @enderror" id="email" name="email"
-                           type="email" value="{{ old('email') }}" autocomplete="email" required>
+                           type="email" value="{{ old('email') }}" autocomplete="email" placeholder="admin@example.com" required>
                 </div>
 
                 <div class="mb-4">
@@ -44,12 +44,12 @@
                 </div>
 
                 <button class="btn btn-rose submit-button" type="submit">
-                    Sign in with Supabase <span aria-hidden="true">↗</span>
+                    Masuk ke Dashboard Admin <span aria-hidden="true">↗</span>
                 </button>
             </form>
 
             <p class="auth-switch">
-                Belum punya akun? <a href="{{ route('auth.register') }}">Daftar akun baru (Sign Up)</a>
+                Belum punya akun admin? <a href="{{ route('auth.register') }}">Daftar akun Admin (Sign Up)</a>
             </p>
         </section>
     </main>

@@ -15,7 +15,7 @@ class SupabaseAuthController extends Controller
     public function showLogin(Request $request): View|RedirectResponse
     {
         if (filled($request->session()->get('supabase_access_token'))) {
-            return redirect()->route('registrations.index');
+            return redirect()->route('admin.registrations.index');
         }
 
         return view('auth.login', [
@@ -26,7 +26,7 @@ class SupabaseAuthController extends Controller
     public function showRegister(Request $request): View|RedirectResponse
     {
         if (filled($request->session()->get('supabase_access_token'))) {
-            return redirect()->route('registrations.index');
+            return redirect()->route('admin.registrations.index');
         }
 
         return view('auth.register', [
@@ -62,8 +62,8 @@ class SupabaseAuthController extends Controller
         ]);
 
         return redirect()
-            ->route('registrations.index')
-            ->with('status', 'Berhasil login dengan Supabase Authentication!');
+            ->route('admin.registrations.index')
+            ->with('status', 'Selamat datang di Admin Portal! Login Supabase berhasil.');
     }
 
     public function register(Request $request): RedirectResponse
@@ -96,8 +96,8 @@ class SupabaseAuthController extends Controller
             ]);
 
             return redirect()
-                ->route('registrations.index')
-                ->with('status', 'Akun Supabase berhasil dibuat dan otomatis login!');
+                ->route('admin.registrations.index')
+                ->with('status', 'Akun Admin Supabase berhasil dibuat dan otomatis login!');
         }
 
         return redirect()
@@ -124,7 +124,7 @@ class SupabaseAuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()
-            ->route('home')
-            ->with('status', 'Kamu telah logout dari sesi Supabase.');
+            ->route('auth.login')
+            ->with('status', 'Kamu telah logout dari Admin Portal.');
     }
 }

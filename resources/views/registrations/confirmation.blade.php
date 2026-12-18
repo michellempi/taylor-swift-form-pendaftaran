@@ -21,8 +21,8 @@
                 This confirmation is for demonstration only. It is not a booking, payment receipt, or real ticket, and it does not represent an official event.
             </div>
             <div class="confirmation-actions">
-                <a class="btn btn-rose" href="{{ route('registrations.index') }}">View live registrations <span aria-hidden="true">↗</span></a>
-                <a class="btn-outline-rose" href="{{ route('home') }}">Back to home</a>
+                <a class="btn btn-rose" href="{{ route('home') }}">Back to the home page <span aria-hidden="true">↗</span></a>
+                <a class="btn-outline-rose" href="{{ route('registrations.create') }}">Register another ticket</a>
             </div>
         </div>
     </main>

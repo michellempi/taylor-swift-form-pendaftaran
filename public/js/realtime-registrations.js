@@ -12,6 +12,10 @@
     const categorySelect = document.getElementById('filter_category');
     const sortSelect = document.getElementById('filter_sort');
 
+    const statRegistrations = document.getElementById('stat_total_registrations');
+    const statTickets = document.getElementById('stat_total_tickets');
+    const statAmount = document.getElementById('stat_total_amount');
+
     const escapeHtml = (value) => {
         const div = document.createElement('div');
         div.textContent = String(value ?? '');
@@ -33,16 +37,42 @@
         }, 4000);
     };
 
+    const updateStats = (items) => {
+        if (!Array.isArray(items)) {
+            return;
+        }
+
+        let totalTickets = 0;
+        let totalAmount = 0;
+
+        items.forEach((item) => {
+            totalTickets += Number(item.ticket_quantity) || 0;
+            totalAmount += Number(item.total_price) || 0;
+        });
+
+        if (statRegistrations) {
+            statRegistrations.textContent = String(items.length);
+        }
+        if (statTickets) {
+            statTickets.textContent = String(totalTickets);
+        }
+        if (statAmount) {
+            statAmount.textContent = formatRupiah(totalAmount);
+        }
+    };
+
     const renderRows = (items) => {
         if (!tbody) {
             return;
         }
 
+        updateStats(items);
+
         if (!Array.isArray(items) || items.length === 0) {
             tbody.innerHTML = `
                 <tr id="empty_row">
                     <td colspan="7" class="empty-state">
-                        Belum ada pendaftaran tiket yang cocok. Klik <strong>+ Add registration</strong> untuk mencoba fitur Create!
+                        Belum ada pendaftaran tiket yang cocok. Klik <strong>+ Tambah Pendaftar</strong> atau isi form dari Halaman Pengunjung!
                     </td>
                 </tr>
             `;
@@ -59,13 +89,6 @@
             const quantity = escapeHtml(item.ticket_quantity);
             const total = escapeHtml(formatRupiah(item.total_price));
 
-            const authButtons = config.isAuthenticated
-                ? `
-                    <a class="action-btn action-edit" href="${config.baseWebUrl}/${id}/edit">Edit</a>
-                    <button type="button" class="action-btn action-delete" data-delete-id="${id}" data-delete-name="${fullName}">Delete</button>
-                `
-                : '';
-
             return `
                 <tr data-id="${id}">
                     <td class="id-cell">#${id}</td>
@@ -80,8 +103,9 @@
                     <td class="text-center">${quantity}</td>
                     <td class="text-end fw-semibold">${total}</td>
                     <td class="text-end actions-cell">
-                        <a class="action-btn action-view" href="${config.baseWebUrl}/${id}">View</a>
-                        ${authButtons}
+                        <a class="action-btn action-view" href="${config.baseAdminUrl}/${id}">Detail</a>
+                        <a class="action-btn action-edit" href="${config.baseAdminUrl}/${id}/edit">Edit</a>
+                        <button type="button" class="action-btn action-delete" data-delete-id="${id}" data-delete-name="${fullName}">Delete</button>
                     </td>
                 </tr>
             `;
@@ -102,6 +126,7 @@
 
         const url = params.toString() ? `${config.apiUrl}?${params.toString()}` : config.apiUrl;
         const response = await fetch(url, {
+            credentials: 'same-origin',
             headers: { Accept: 'application/json' },
         });
 
@@ -127,6 +152,7 @@
 
         const response = await fetch(`${config.apiUrl}/${id}`, {
             method: 'DELETE',
+            credentials: 'same-origin',
             headers: {
                 Accept: 'application/json',
                 'X-CSRF-TOKEN': config.csrfToken,
@@ -161,7 +187,7 @@
             async (payload) => {
                 console.log('Realtime Event:', payload.eventType, payload);
                 const attendee = payload.new?.full_name || payload.old?.full_name || `#${payload.new?.id || payload.old?.id || ''}`;
-                showToast(`✦ Realtime ${payload.eventType}: data tiket ${attendee} diperbarui otomatis!`);
+                showToast(`✦ Realtime ${payload.eventType}: data tiket ${attendee} ter-update otomatis!`);
                 await fetchRegistrations();
             }
         )

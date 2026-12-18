@@ -1,10 +1,15 @@
 <?php
 
+use App\Http\Controllers\AdminRegistrationController;
 use App\Http\Controllers\ConcertRegistrationController;
 use App\Http\Controllers\SupabaseAuthController;
 use Illuminate\Support\Facades\Route;
 
-// Public Landing & Registration Flow
+/*
+|--------------------------------------------------------------------------
+| User / Public Fan Ticketing Routes
+|--------------------------------------------------------------------------
+*/
 Route::get('/', [ConcertRegistrationController::class, 'home'])->name('home');
 Route::get('/register', [ConcertRegistrationController::class, 'create'])->name('registrations.create');
 Route::post('/register', [ConcertRegistrationController::class, 'store'])->name('registrations.store');
@@ -12,48 +17,68 @@ Route::post('/pendaftaran', [ConcertRegistrationController::class, 'store'])->na
 Route::get('/registration/confirmation', [ConcertRegistrationController::class, 'confirmation'])
     ->name('registrations.confirmation');
 
-// Supabase Authentication Routes (Email & Password)
-Route::get('/login', [SupabaseAuthController::class, 'showLogin'])->name('auth.login');
-Route::post('/login', [SupabaseAuthController::class, 'login'])
-    ->middleware('throttle:10,1')
-    ->name('auth.login.submit');
-Route::get('/signup', [SupabaseAuthController::class, 'showRegister'])->name('auth.register');
-Route::post('/signup', [SupabaseAuthController::class, 'register'])
-    ->middleware('throttle:10,1')
-    ->name('auth.register.submit');
-Route::post('/logout', [SupabaseAuthController::class, 'logout'])->name('auth.logout');
+/*
+|--------------------------------------------------------------------------
+| Admin Authentication Routes (Supabase Auth)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('admin')->group(function (): void {
+    Route::get('/login', [SupabaseAuthController::class, 'showLogin'])->name('auth.login');
+    Route::post('/login', [SupabaseAuthController::class, 'login'])
+        ->middleware('throttle:10,1')
+        ->name('auth.login.submit');
+    Route::get('/signup', [SupabaseAuthController::class, 'showRegister'])->name('auth.register');
+    Route::post('/signup', [SupabaseAuthController::class, 'register'])
+        ->middleware('throttle:10,1')
+        ->name('auth.register.submit');
+    Route::post('/logout', [SupabaseAuthController::class, 'logout'])->name('auth.logout');
+});
 
-// Web CRUD + Realtime Dashboard Routes
-Route::get('/registrations', [ConcertRegistrationController::class, 'index'])->name('registrations.index');
-Route::get('/registrations/{id}', [ConcertRegistrationController::class, 'show'])
-    ->whereNumber('id')
-    ->name('registrations.show');
+// Convenience redirects from legacy paths to the dedicated Admin Portal
+Route::redirect('/login', '/admin/login');
+Route::redirect('/signup', '/admin/signup');
+Route::redirect('/registrations', '/admin/registrations');
 
-Route::middleware('supabase.auth')->group(function (): void {
-    Route::get('/registrations/{id}/edit', [ConcertRegistrationController::class, 'edit'])
+/*
+|--------------------------------------------------------------------------
+| Admin Portal CRUD & Realtime Dashboard Routes (Protected by Supabase Auth)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('admin')->name('admin.')->middleware('supabase.auth')->group(function (): void {
+    Route::redirect('/', '/admin/registrations')->name('dashboard');
+
+    Route::get('/registrations', [AdminRegistrationController::class, 'index'])->name('registrations.index');
+    Route::get('/registrations/create', [AdminRegistrationController::class, 'create'])->name('registrations.create');
+    Route::post('/registrations', [AdminRegistrationController::class, 'store'])->name('registrations.store');
+    Route::get('/registrations/{id}', [AdminRegistrationController::class, 'show'])
+        ->whereNumber('id')
+        ->name('registrations.show');
+    Route::get('/registrations/{id}/edit', [AdminRegistrationController::class, 'edit'])
         ->whereNumber('id')
         ->name('registrations.edit');
-    Route::put('/registrations/{id}', [ConcertRegistrationController::class, 'update'])
+    Route::put('/registrations/{id}', [AdminRegistrationController::class, 'update'])
         ->whereNumber('id')
         ->name('registrations.update');
-    Route::delete('/registrations/{id}', [ConcertRegistrationController::class, 'destroy'])
+    Route::delete('/registrations/{id}', [AdminRegistrationController::class, 'destroy'])
         ->whereNumber('id')
         ->name('registrations.destroy');
 });
 
-// JSON REST API CRUD Routes (matching Week 11 Routing slides)
-Route::prefix('api/registrations')->name('api.registrations.')->group(function (): void {
-    Route::get('/', [ConcertRegistrationController::class, 'apiIndex'])->name('index');
-    Route::post('/', [ConcertRegistrationController::class, 'apiStore'])->name('store');
-    Route::get('/{id}', [ConcertRegistrationController::class, 'apiShow'])
+/*
+|--------------------------------------------------------------------------
+| JSON REST API CRUD Routes (Protected by Supabase Auth)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('api/registrations')->name('api.registrations.')->middleware('supabase.auth')->group(function (): void {
+    Route::get('/', [AdminRegistrationController::class, 'apiIndex'])->name('index');
+    Route::post('/', [AdminRegistrationController::class, 'apiStore'])->name('store');
+    Route::get('/{id}', [AdminRegistrationController::class, 'apiShow'])
         ->whereNumber('id')
         ->name('show');
-    Route::put('/{id}', [ConcertRegistrationController::class, 'apiUpdate'])
+    Route::put('/{id}', [AdminRegistrationController::class, 'apiUpdate'])
         ->whereNumber('id')
-        ->middleware('supabase.auth')
         ->name('update');
-    Route::delete('/{id}', [ConcertRegistrationController::class, 'apiDestroy'])
+    Route::delete('/{id}', [AdminRegistrationController::class, 'apiDestroy'])
         ->whereNumber('id')
-        ->middleware('supabase.auth')
         ->name('destroy');
 });

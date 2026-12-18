@@ -1,40 +1,40 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('title', 'Edit Registration #' . $registration['id'] . ' · Concert Night')
+@section('title', 'Edit Tiket #' . $registration['id'] . ' · Admin Portal')
 
 @section('content')
-    <main class="registration-page">
+    <main class="registration-page admin-form-page">
         <div class="registration-intro">
-            <a class="back-link" href="{{ route('registrations.index') }}">← Back to live list</a>
-            <p class="eyebrow">Update registration</p>
-            <h1>Refine the <em>daydream.</em></h1>
-            <p>Updating registration <strong>#{{ $registration['id'] }}</strong> directly in your database.</p>
+            <a class="back-link" href="{{ route('admin.registrations.index') }}">← Kembali ke Dashboard Admin</a>
+            <p class="eyebrow">Admin Update · Supabase CRUD</p>
+            <h1>Edit data <em>tiket.</em></h1>
+            <p>Memperbarui data registrasi <strong>#{{ $registration['id'] }}</strong> secara langsung di database Supabase.</p>
             <div class="mini-event-card">
                 <span class="mini-event-icon">✧</span>
                 <div><strong>{{ $registration['full_name'] }}</strong><span>{{ $registration['email'] }}</span></div>
-                <span class="demo-chip">EDIT</span>
+                <span class="demo-chip">EDIT #{{ $registration['id'] }}</span>
             </div>
         </div>
 
         <section class="form-card" aria-labelledby="edit-heading">
             <div class="form-heading">
-                <p class="eyebrow">Modify ticket details</p>
-                <h2 id="edit-heading">Edit registration #{{ $registration['id'] }}</h2>
-                <p>Fields marked with <span class="required-mark">*</span> are required.</p>
+                <p class="eyebrow">Perbarui rincian tiket</p>
+                <h2 id="edit-heading">Edit registrasi #{{ $registration['id'] }}</h2>
+                <p>Kolom bertanda <span class="required-mark">*</span> wajib diisi.</p>
             </div>
 
             @if ($errors->any())
                 <div class="alert alert-danger form-alert" role="alert">
-                    <strong>Almost there!</strong> {{ $errors->first('supabase') ?: 'Please check the highlighted fields and try again.' }}
+                    <strong>Periksa kembali:</strong> {{ $errors->first('supabase') ?: 'Mohon lengkapi kolom yang ditandai.' }}
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('registrations.update', $registration['id']) }}" novalidate>
+            <form method="POST" action="{{ route('admin.registrations.update', $registration['id']) }}" novalidate>
                 @csrf
                 @method('PUT')
 
                 <div class="mb-3">
-                    <label class="form-label" for="full_name">Full name <span class="required-mark">*</span></label>
+                    <label class="form-label" for="full_name">Nama lengkap <span class="required-mark">*</span></label>
                     <input class="form-control @error('full_name') is-invalid @enderror" id="full_name" name="full_name"
                            type="text" value="{{ old('full_name', $registration['full_name']) }}" maxlength="120" required>
                     @error('full_name')
@@ -43,7 +43,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label" for="email">Email address <span class="required-mark">*</span></label>
+                    <label class="form-label" for="email">Alamat email <span class="required-mark">*</span></label>
                     <input class="form-control @error('email') is-invalid @enderror" id="email" name="email"
                            type="email" value="{{ old('email', $registration['email']) }}" maxlength="255" required>
                     @error('email')
@@ -52,7 +52,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label" for="phone">Phone number <span class="required-mark">*</span></label>
+                    <label class="form-label" for="phone">Nomor telepon <span class="required-mark">*</span></label>
                     <input class="form-control @error('phone') is-invalid @enderror" id="phone" name="phone"
                            type="tel" value="{{ old('phone', $registration['phone']) }}" maxlength="25" required>
                     @error('phone')
@@ -62,7 +62,7 @@
 
                 <div class="row g-3">
                     <div class="col-sm-7 mb-3">
-                        <label class="form-label" for="ticket_category">Ticket category <span class="required-mark">*</span></label>
+                        <label class="form-label" for="ticket_category">Kategori tiket <span class="required-mark">*</span></label>
                         <select class="form-select @error('ticket_category') is-invalid @enderror" id="ticket_category"
                                 name="ticket_category" required>
                             @foreach ($ticketCategories as $key => $category)
@@ -77,7 +77,7 @@
                         @enderror
                     </div>
                     <div class="col-sm-5 mb-3">
-                        <label class="form-label" for="ticket_quantity">Tickets <span class="required-mark">*</span></label>
+                        <label class="form-label" for="ticket_quantity">Jumlah tiket <span class="required-mark">*</span></label>
                         <input class="form-control @error('ticket_quantity') is-invalid @enderror" id="ticket_quantity"
                                name="ticket_quantity" type="number" min="1" max="4"
                                value="{{ old('ticket_quantity', $registration['ticket_quantity']) }}" required>
@@ -88,13 +88,13 @@
                 </div>
 
                 <div class="price-preview" aria-live="polite">
-                    <span>Updated illustrative total</span>
+                    <span>Total harga terbaru</span>
                     <strong id="price_total">Rp {{ number_format((int) $registration['unit_price'] * (int) $registration['ticket_quantity'], 0, ',', '.') }}</strong>
                 </div>
 
                 <div class="edit-actions">
-                    <a class="btn-outline-rose" href="{{ route('registrations.index') }}">Cancel</a>
-                    <button class="btn btn-rose" type="submit">Save changes <span aria-hidden="true">↗</span></button>
+                    <a class="btn-outline-rose" href="{{ route('admin.registrations.index') }}">Batal</a>
+                    <button class="btn btn-rose" type="submit">Simpan Perubahan <span aria-hidden="true">↗</span></button>
                 </div>
             </form>
         </section>
