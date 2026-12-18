@@ -9,8 +9,7 @@
                 <p class="eyebrow"><span class="eyebrow-star">✳</span> A night written in starlight</p>
                 <h1>Taylor Swift<br><span>Concert Ticket</span><br>Registration</h1>
                 <p class="hero-description">
-                    One imaginary night. All your favorite eras. Make a little room in your calendar for the
-                    daydream.
+                    TEST DEPLOY — PROJECT TAYLOR SWIFT A
                 </p>
                 <a class="btn btn-rose btn-lg" href="{{ route('registrations.create') }}">
                     Register Now <span aria-hidden="true">↗</span>
