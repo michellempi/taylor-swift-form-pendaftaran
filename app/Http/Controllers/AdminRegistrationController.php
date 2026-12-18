@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
+use Throwable;
 
 class AdminRegistrationController extends Controller
 {
@@ -80,10 +81,10 @@ class AdminRegistrationController extends Controller
 
             $registrationModel = new ConcertRegistration($payload);
             $registrationModel->id = (int) ($created['id'] ?? 1);
-            Mail::send(new RegistrationEmail($registrationModel));
+            $this->sendConfirmationEmailSafely($registrationModel);
         } else {
             $registration = ConcertRegistration::create($payload);
-            Mail::send(new RegistrationEmail($registration));
+            $this->sendConfirmationEmailSafely($registration);
         }
 
         return redirect()
@@ -428,5 +429,14 @@ class AdminRegistrationController extends Controller
         }
 
         return $request->bearerToken();
+    }
+
+    protected function sendConfirmationEmailSafely(ConcertRegistration $registration): void
+    {
+        try {
+            Mail::send(new RegistrationEmail($registration));
+        } catch (Throwable $exception) {
+            report($exception);
+        }
     }
 }

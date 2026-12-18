@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
+use Throwable;
 
 class ConcertRegistrationController extends Controller
 {
@@ -48,7 +49,7 @@ class ConcertRegistrationController extends Controller
 
             $registrationModel = new ConcertRegistration($payload);
             $registrationModel->id = (int) ($created['id'] ?? 1);
-            Mail::send(new RegistrationEmail($registrationModel));
+            $this->sendConfirmationEmailSafely($registrationModel);
 
             $request->session()->put('registration_confirmation_data', [
                 'id' => $registrationModel->id,
@@ -60,7 +61,7 @@ class ConcertRegistrationController extends Controller
 
         $registration = ConcertRegistration::create($payload);
 
-        Mail::send(new RegistrationEmail($registration));
+        $this->sendConfirmationEmailSafely($registration);
 
         return redirect()
             ->route('registrations.confirmation')
@@ -119,5 +120,14 @@ class ConcertRegistrationController extends Controller
         ]);
 
         return $validated;
+    }
+
+    protected function sendConfirmationEmailSafely(ConcertRegistration $registration): void
+    {
+        try {
+            Mail::send(new RegistrationEmail($registration));
+        } catch (Throwable $exception) {
+            report($exception);
+        }
     }
 }

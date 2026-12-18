@@ -218,4 +218,33 @@ class SupabaseIntegrationTest extends TestCase
             ->deleteJson(route('api.registrations.destroy', 42))
             ->assertNoContent();
     }
+
+    public function test_registration_still_succeeds_and_redirects_when_smtp_server_rejects_mail(): void
+    {
+        Http::preventStrayRequests();
+
+        Http::fake([
+            'example-project.supabase.co/rest/v1/concert_registrations*' => Http::response([[
+                'id' => 77,
+                'full_name' => 'Resilient Fan',
+                'email' => 'resilient@example.com',
+                'phone' => '+628123456789',
+                'ticket_category' => 'lavender-haze',
+                'ticket_quantity' => 1,
+                'unit_price' => 2750000,
+            ]], 201),
+        ]);
+
+        Mail::shouldReceive('send')
+            ->once()
+            ->andThrow(new \RuntimeException('550 5.3.2 Sending emails from this account has been disabled.'));
+
+        $this->post(route('registrations.store'), [
+            'full_name' => 'Resilient Fan',
+            'email' => 'resilient@example.com',
+            'phone' => '08123456789',
+            'ticket_category' => 'lavender-haze',
+            'ticket_quantity' => 1,
+        ])->assertRedirect(route('registrations.confirmation'));
+    }
 }
